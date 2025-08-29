@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="24dp"
+    android:background="@drawable/bg_card_rounded">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="start">
+
+        <!-- Contact info text -->
+        <TextView
+            android:id="@+id/contactText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="إذا كانت لديك أي ملاحظات أو استفسارات، يمكنك التواصل معنا على البريد التالي:"
+            android:textSize="20sp"
+            android:textColor="#333333"
+            android:textAlignment="viewStart"
+            android:fontFamily="sans-serif-black"
+            android:lineSpacingExtra="8dp"
+            android:letterSpacing="0.05"
+            android:layout_marginBottom="16dp"/>
+
+        <!-- Clickable email -->
+        <TextView
+            android:id="@+id/contactEmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Novera.labs1@gmail.com"
+            android:textSize="20sp"
+            android:textColor="#FFD700"
+            android:textAlignment="viewStart"
+            android:fontFamily="sans-serif-black"
+            android:lineSpacingExtra="8dp"
+            android:letterSpacing="0.05"
+            android:autoLink="email"
+            android:clickable="true"
+            android:focusable="true"
+            android:layout_marginBottom="16dp"/>
+
+        <!-- Extra notes -->
+        <TextView
+            android:id="@+id/contactNotes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="صدقة العلم نشره..\nيمكنكم دعمنا بنشر التطبيق حتى يستفيد منه الجميع..\nودعمنا بالتقييم.."
+            android:textSize="18sp"
+            android:textColor="#333333"
+            android:textAlignment="viewStart"
+            android:fontFamily="sans-serif-medium"
+            android:lineSpacingExtra="8dp"
+            android:letterSpacing="0.03"/>
+
+    </LinearLayout>
+</ScrollView>

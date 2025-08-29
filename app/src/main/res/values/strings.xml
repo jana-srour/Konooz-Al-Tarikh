@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">كنوز التاريخ</string>
+    <string name="title_home">الصفحة الرئيسية</string>
+    <string name="prophet_stories_label">قصص الأنبياء</string>
+    <string name="imams_stories_label">قصص الأئمة</string>
+    <string name="sahaba_stories_label">قصص الصحابة</string>
+    <string name="olama_stories_label">قصص العلماء</string>
+    <string name="title_info">عن التطبيق</string>
+</resources>

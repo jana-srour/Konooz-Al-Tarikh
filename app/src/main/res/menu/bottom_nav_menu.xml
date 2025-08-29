@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/navigation_prophet"
+        android:icon="@drawable/ic_prophets_black_24dp"
+        android:title="@string/prophet_stories_label" />
+
+    <item
+        android:id="@+id/navigation_imams"
+        android:icon="@drawable/ic_imams_black_24dp"
+        android:title="@string/imams_stories_label" />
+
+    <item
+        android:id="@+id/navigation_sahaba"
+        android:icon="@drawable/ic_sahaba_black_24dp"
+        android:title="@string/sahaba_stories_label" />
+
+    <item
+        android:id="@+id/navigation_olama"
+        android:icon="@drawable/ic_olama_black_24dp"
+        android:title="@string/olama_stories_label" />
+
+</menu>

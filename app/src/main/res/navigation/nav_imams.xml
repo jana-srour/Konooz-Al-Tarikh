@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph_imams"
+    app:startDestination="@id/navigation_imams">
+
+    <!-- Imams list fragment -->
+    <fragment
+        android:id="@+id/navigation_imams"
+        android:name="com.example.kesas_tarikh.ui.imams.ImamsStoriesFragment"
+        android:label="قصص الأئمة"
+        tools:layout="@layout/fragment_imams">
+        <!-- Action to chapters -->
+        <action
+            android:id="@+id/action_imams_to_chaptersFragment"
+            app:destination="@id/chaptersFragment"
+            app:launchSingleTop="true" />
+    </fragment>
+
+    <!-- Shared chapters fragment -->
+    <fragment
+        android:id="@+id/chaptersFragment"
+        android:name="com.example.kesas_tarikh.ui.detail.ChaptersFragment"
+        android:label="الفصول"
+        tools:layout="@layout/fragment_chapters">
+        <!-- Action to story detail -->
+        <action
+            android:id="@+id/action_chaptersFragment_to_storyDetailFragment"
+            app:destination="@id/storyDetailFragment"
+            app:launchSingleTop="true" />
+    </fragment>
+
+    <!-- Shared story detail fragment -->
+    <fragment
+        android:id="@+id/storyDetailFragment"
+        android:name="com.example.kesas_tarikh.ui.detail.StoryDetailFragment"
+        android:label="تفاصيل القصة"
+        tools:layout="@layout/fragment_story_detail" />
+</navigation>
