@@ -8,7 +8,7 @@
     <!-- Sahaba list fragment -->
     <fragment
         android:id="@+id/navigation_sahaba"
-        android:name="com.example.kesas_tarikh.ui.sahaba.SahabaStoriesFragment"
+        android:name="com.novera.konooz_al_islam.ui.sahaba.SahabaStoriesFragment"
         android:label="قصص الصحابة"
         tools:layout="@layout/fragment_sahaba">
         <!-- Navigate to chapters -->
@@ -21,7 +21,7 @@
     <!-- Chapters fragment (shared) -->
     <fragment
         android:id="@+id/chaptersFragment"
-        android:name="com.example.kesas_tarikh.ui.detail.ChaptersFragment"
+        android:name="com.novera.konooz_al_islam.ui.detail.ChaptersFragment"
         android:label="الفصول"
         tools:layout="@layout/fragment_chapters">
         <!-- Navigate to story detail -->
@@ -34,7 +34,7 @@
     <!-- Story detail fragment (shared) -->
     <fragment
         android:id="@+id/storyDetailFragment"
-        android:name="com.example.kesas_tarikh.ui.detail.StoryDetailFragment"
+        android:name="com.novera.konooz_al_islam.ui.detail.StoryDetailFragment"
         android:label="تفاصيل القصة"
         tools:layout="@layout/fragment_story_detail" />
 </navigation>

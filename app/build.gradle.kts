@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.kesas_tarikh"
+    namespace = "com.novera.konooz_al_islam"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.kesas_tarikh"
+        applicationId = "com.novera.konooz_al_islam"
         minSdk = 24
         targetSdk = 35
         versionCode = 1

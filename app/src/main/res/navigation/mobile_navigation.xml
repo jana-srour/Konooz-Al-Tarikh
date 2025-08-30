@@ -7,18 +7,18 @@
 
     <fragment
         android:id="@+id/infoFragment"
-        android:name="com.example.kesas_tarikh.ui.info.InfoFragment"
+        android:name="com.novera.konooz_al_islam.ui.info.InfoFragment"
         android:label="@string/title_info"
         tools:layout="@layout/fragment_info" />
 
     <fragment
         android:id="@+id/aboutFragment"
-        android:name="com.example.kesas_tarikh.ui.info.InfoFragment"
+        android:name="com.novera.konooz_al_islam.ui.info.InfoFragment"
         android:label="حول التطبيق" />
 
     <fragment
         android:id="@+id/contactUsFragment"
-        android:name="com.example.kesas_tarikh.ui.contact.ContactUsFragment"
+        android:name="com.novera.konooz_al_islam.ui.contact.ContactUsFragment"
         android:label="اتصل بنا" />
 
 

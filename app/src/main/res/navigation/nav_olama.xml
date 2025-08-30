@@ -7,7 +7,7 @@
 
     <fragment
         android:id="@+id/navigation_olama"
-        android:name="com.example.kesas_tarikh.ui.olama.OlamaStoriesFragment"
+        android:name="com.novera.konooz_al_islam.ui.olama.OlamaStoriesFragment"
         android:label="قصص العلماء"
         tools:layout="@layout/fragment_olama">
         <action
@@ -18,7 +18,7 @@
 
     <fragment
         android:id="@+id/chaptersFragment"
-        android:name="com.example.kesas_tarikh.ui.detail.ChaptersFragment"
+        android:name="com.novera.konooz_al_islam.ui.detail.ChaptersFragment"
         android:label="الفصول"
         tools:layout="@layout/fragment_chapters">
         <action
@@ -29,7 +29,7 @@
 
     <fragment
         android:id="@+id/storyDetailFragment"
-        android:name="com.example.kesas_tarikh.ui.detail.StoryDetailFragment"
+        android:name="com.novera.konooz_al_islam.ui.detail.StoryDetailFragment"
         android:label="تفاصيل القصة"
         tools:layout="@layout/fragment_story_detail" />
 </navigation>

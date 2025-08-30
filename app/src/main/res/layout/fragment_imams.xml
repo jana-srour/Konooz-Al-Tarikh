@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".ui.imams.ImamsStoriesFragment">
+    tools:context="com.novera.konooz_al_islam.ui.imams.ImamsStoriesFragment">
 
     <include
         android:id="@+id/searchBox"

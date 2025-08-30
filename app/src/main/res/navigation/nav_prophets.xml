@@ -7,7 +7,7 @@
 
     <fragment
         android:id="@+id/navigation_prophet"
-        android:name="com.example.kesas_tarikh.ui.prophet.ProphetStoriesFragment"
+        android:name="com.novera.konooz_al_islam.ui.prophet.ProphetStoriesFragment"
         android:label="قصص الأنبياء"
         tools:layout="@layout/fragment_prophet" >
         <!-- Change this action to go to chaptersFragment -->
@@ -20,7 +20,7 @@
     <!-- Add chaptersFragment -->
     <fragment
         android:id="@+id/chaptersFragment"
-        android:name="com.example.kesas_tarikh.ui.detail.ChaptersFragment"
+        android:name="com.novera.konooz_al_islam.ui.detail.ChaptersFragment"
         android:label="الفصول"
         tools:layout="@layout/fragment_chapters" >
         <!-- Add action to go to storyDetailFragment -->
@@ -32,7 +32,7 @@
 
     <fragment
         android:id="@+id/storyDetailFragment"
-        android:name="com.example.kesas_tarikh.ui.detail.StoryDetailFragment"
+        android:name="com.novera.konooz_al_islam.ui.detail.StoryDetailFragment"
         android:label="تفاصيل القصة"
         tools:layout="@layout/fragment_story_detail" />
 </navigation>

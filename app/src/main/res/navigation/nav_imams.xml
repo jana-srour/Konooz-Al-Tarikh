@@ -8,7 +8,7 @@
     <!-- Imams list fragment -->
     <fragment
         android:id="@+id/navigation_imams"
-        android:name="com.example.kesas_tarikh.ui.imams.ImamsStoriesFragment"
+        android:name="com.novera.konooz_al_islam.ui.imams.ImamsStoriesFragment"
         android:label="قصص الأئمة"
         tools:layout="@layout/fragment_imams">
         <!-- Action to chapters -->
@@ -21,7 +21,7 @@
     <!-- Shared chapters fragment -->
     <fragment
         android:id="@+id/chaptersFragment"
-        android:name="com.example.kesas_tarikh.ui.detail.ChaptersFragment"
+        android:name="com.novera.konooz_al_islam.ui.detail.ChaptersFragment"
         android:label="الفصول"
         tools:layout="@layout/fragment_chapters">
         <!-- Action to story detail -->
@@ -34,7 +34,7 @@
     <!-- Shared story detail fragment -->
     <fragment
         android:id="@+id/storyDetailFragment"
-        android:name="com.example.kesas_tarikh.ui.detail.StoryDetailFragment"
+        android:name="com.novera.konooz_al_islam.ui.detail.StoryDetailFragment"
         android:label="تفاصيل القصة"
         tools:layout="@layout/fragment_story_detail" />
 </navigation>
