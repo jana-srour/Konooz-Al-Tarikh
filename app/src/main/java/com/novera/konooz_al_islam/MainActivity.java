@@ -207,6 +207,9 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 customBackArrow.setVisibility(View.GONE);
             }
+
+            // Update 3-dot menu visibility
+            invalidateOptionsMenu();
         });
 
         updateToolbar(itemId);
