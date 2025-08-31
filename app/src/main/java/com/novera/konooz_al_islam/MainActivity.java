@@ -84,8 +84,20 @@ public class MainActivity extends AppCompatActivity {
             if ((contactFragment != null && contactFragment.isVisible()) ||
                     (aboutFragment != null && aboutFragment.isVisible())) {
                 binding.navView.setVisibility(View.GONE); // hide bottom nav
+                customBackArrow.setVisibility(View.VISIBLE); // show back arrow on extra fragments
             } else {
                 binding.navView.setVisibility(View.VISIBLE); // show bottom nav
+                // Show or hide back arrow based on current NavHostFragment destination
+                Fragment mainNavHost = fm.findFragmentByTag(navHostFragmentTags.get(currentItemId));
+                if (mainNavHost != null) {
+                    NavController navController = ((NavHostFragment) mainNavHost).getNavController();
+                    if (navController.getCurrentDestination() != null &&
+                            navController.getCurrentDestination().getId() == navController.getGraph().getStartDestinationId()) {
+                        customBackArrow.setVisibility(View.GONE); // hide on home
+                    } else {
+                        customBackArrow.setVisibility(View.VISIBLE); // show on chapters/story
+                    }
+                }
             }
 
             if (contactFragment != null && contactFragment.isVisible()) {
@@ -267,6 +279,29 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public boolean onSupportNavigateUp() {
+        FragmentManager fm = getSupportFragmentManager();
+        Fragment contactFragment = fm.findFragmentByTag("extra_contact");
+        Fragment aboutFragment = fm.findFragmentByTag("extra_about");
+
+        // If Contact or Info fragment is visible
+        if ((contactFragment != null && contactFragment.isVisible()) ||
+                (aboutFragment != null && aboutFragment.isVisible())) {
+
+            // Pop the extra fragment (same as phone back)
+            fm.popBackStack();
+
+            // Show the main NavHostFragment again
+            Fragment mainNavHost = fm.findFragmentByTag(navHostFragmentTags.get(currentItemId));
+            if (mainNavHost != null) {
+                fm.beginTransaction().show(mainNavHost).commit();
+            }
+
+            // Hide the back arrow if we return to home
+            customBackArrow.setVisibility(View.GONE);
+            return true;
+        }
+
+        // Otherwise, use NavController for normal back
         return currentNavController != null && currentNavController.navigateUp() || super.onSupportNavigateUp();
     }
 
@@ -338,33 +373,38 @@ public class MainActivity extends AppCompatActivity {
         ft.addToBackStack(extraTag); // allow back press
         ft.commit();
 
+        // Show custom back arrow for extra fragments
+        customBackArrow.setVisibility(View.VISIBLE);
+
         updateToolbar(item.getItemId());
         return true;
     }
 
     @Override
     public void onBackPressed() {
-        if (currentNavController != null) {
-            // If the current NavController has fragments to pop, pop them
-            if (!currentNavController.popBackStack()) {
-                // If on start destination and there is no extra fragment, exit app
-                FragmentManager fm = getSupportFragmentManager();
-                Fragment contactFragment = fm.findFragmentByTag("extra_contact");
-                Fragment aboutFragment = fm.findFragmentByTag("extra_about");
+        FragmentManager fm = getSupportFragmentManager();
+        Fragment contactFragment = fm.findFragmentByTag("extra_contact");
+        Fragment aboutFragment = fm.findFragmentByTag("extra_about");
 
-                if ((contactFragment != null && contactFragment.isVisible()) ||
-                        (aboutFragment != null && aboutFragment.isVisible())) {
-                    // If an extra page is visible, pop it
-                    fm.popBackStack();
-                } else {
-                    // No extra pages → exit
-                    super.onBackPressed();
-                }
+        if ((contactFragment != null && contactFragment.isVisible()) ||
+                (aboutFragment != null && aboutFragment.isVisible())) {
+
+            // Pop the extra fragment
+            fm.popBackStack();
+
+            // Show current NavHostFragment again
+            Fragment mainNavHost = fm.findFragmentByTag(navHostFragmentTags.get(currentItemId));
+            if (mainNavHost != null) {
+                fm.beginTransaction().show(mainNavHost).commit();
             }
-        } else {
+            customBackArrow.setVisibility(View.GONE);
+            return; // handled back press
+        }
+
+        // Else, normal NavController back
+        if (currentNavController != null && !currentNavController.popBackStack()) {
             super.onBackPressed();
         }
     }
-
 
 }
