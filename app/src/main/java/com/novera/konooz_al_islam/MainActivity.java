@@ -8,6 +8,7 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
@@ -147,6 +148,34 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 switchToNavHostFragment(itemId);
                 return true;
+            }
+        });
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                FragmentManager fm = getSupportFragmentManager();
+                Fragment contactFragment = fm.findFragmentByTag("extra_contact");
+                Fragment aboutFragment = fm.findFragmentByTag("extra_about");
+
+                if ((contactFragment != null && contactFragment.isVisible()) ||
+                        (aboutFragment != null && aboutFragment.isVisible())) {
+                    fm.popBackStack();
+
+                    Fragment mainNavHost = fm.findFragmentByTag(navHostFragmentTags.get(currentItemId));
+                    if (mainNavHost != null) {
+                        fm.beginTransaction().show(mainNavHost).commit();
+                    }
+                    customBackArrow.setVisibility(View.GONE);
+                    return;
+                }
+
+                if (currentNavController != null && currentNavController.popBackStack()) {
+                    return;
+                }
+
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
             }
         });
     }
@@ -378,33 +407,6 @@ public class MainActivity extends AppCompatActivity {
 
         updateToolbar(item.getItemId());
         return true;
-    }
-
-    @Override
-    public void onBackPressed() {
-        FragmentManager fm = getSupportFragmentManager();
-        Fragment contactFragment = fm.findFragmentByTag("extra_contact");
-        Fragment aboutFragment = fm.findFragmentByTag("extra_about");
-
-        if ((contactFragment != null && contactFragment.isVisible()) ||
-                (aboutFragment != null && aboutFragment.isVisible())) {
-
-            // Pop the extra fragment
-            fm.popBackStack();
-
-            // Show current NavHostFragment again
-            Fragment mainNavHost = fm.findFragmentByTag(navHostFragmentTags.get(currentItemId));
-            if (mainNavHost != null) {
-                fm.beginTransaction().show(mainNavHost).commit();
-            }
-            customBackArrow.setVisibility(View.GONE);
-            return; // handled back press
-        }
-
-        // Else, normal NavController back
-        if (currentNavController != null && !currentNavController.popBackStack()) {
-            super.onBackPressed();
-        }
     }
 
 }
