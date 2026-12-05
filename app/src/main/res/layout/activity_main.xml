@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
-    app:layout_constraintTop_toTopOf="parent" >
+    app:layout_constraintTop_toTopOf="parent">
 
     <ImageView
         android:id="@+id/backgroundImage"
@@ -13,6 +13,7 @@
         android:layout_height="0dp"
         android:scaleType="centerCrop"
         android:src="@drawable/img_background"
+        android:contentDescription="@null"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -21,7 +22,7 @@
     <View
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="#55000000"
+        android:background="#66000000"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -38,7 +39,7 @@
         app:popupTheme="@style/ThemeOverlay.MaterialComponents.Light"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" >
+        app:layout_constraintEnd_toEndOf="parent">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -58,8 +59,8 @@
 
                 <ImageView
                     android:id="@+id/toolbar_logo"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:src="@mipmap/ic_prophets"
                     android:contentDescription="@string/app_name" />
 
@@ -67,38 +68,34 @@
                     android:id="@+id/toolbar_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="قصص التاريخ"
+                    android:text="@string/app_name"
                     android:textSize="18sp"
                     android:textColor="@color/purple_700"
-                    android:letterSpacing="0.1"
-                    android:shadowColor="#66000000"
-                    android:shadowDx="5"
-                    android:shadowDy="5"
-                    android:shadowRadius="10"
-                    android:fontFamily="sans-serif-bold"
+                    android:letterSpacing="0.04"
+                    android:fontFamily="@font/cairo_bold"
                     android:textStyle="bold"
-                    android:paddingStart="8dp" />
+                    android:paddingStart="10dp" />
             </LinearLayout>
 
             <ImageView
                 android:id="@+id/custom_back_arrow"
-                android:layout_width="50dp"
-                android:layout_height="50dp"
-                android:padding="8dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="10dp"
                 android:autoMirrored="true"
                 android:src="@drawable/ic_arrow_back"
-                android:contentDescription="back arrow"
+                android:contentDescription="العودة"
                 android:visibility="gone" />
 
         </LinearLayout>
     </com.google.android.material.appbar.MaterialToolbar>
-
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/nav_view"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:background="@color/white"
+        app:labelVisibilityMode="labeled"
         app:itemIconTint="@color/bottom_nav_icon_color"
         app:itemTextColor="@color/bottom_nav_icon_color"
         app:itemRippleColor="@color/gold_variant"
@@ -110,23 +107,144 @@
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/nav_host_container"
-        android:name="androidx.navigation.fragment.NavHostFragment"
         android:layout_width="0dp"
         android:layout_height="0dp"
         app:layout_constraintTop_toBottomOf="@id/custom_toolbar"
         app:layout_constraintBottom_toTopOf="@id/nav_view"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:defaultNavHost="true" />
+        app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Extra page container for Info / Contact -->
+    <!-- Google Sign-In Gate Overlay (shown when unauthenticated) -->
     <FrameLayout
-        android:id="@+id/extra_container"
+        android:id="@+id/authOverlay"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:background="#D91B1033"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone"
+        android:padding="24dp"
         app:layout_constraintTop_toBottomOf="@id/custom_toolbar"
-        app:layout_constraintBottom_toTopOf="@id/nav_view"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="10dp"
+            app:cardBackgroundColor="#FFFDF9"
+            app:strokeColor="@color/gold"
+            app:strokeWidth="1.5dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="28dp">
+
+                <ImageView
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:src="@mipmap/ic_logo"
+                    android:contentDescription="@string/app_name"
+                    android:layout_marginBottom="16dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/app_name"
+                    android:textSize="26sp"
+                    android:textColor="@color/purple_700"
+                    android:fontFamily="@font/cairo_extrabold"
+                    android:layout_marginBottom="8dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/sign_in_subtitle"
+                    android:textSize="15sp"
+                    android:textColor="#4A4A5A"
+                    android:gravity="center"
+                    android:lineSpacingExtra="4dp"
+                    android:fontFamily="@font/cairo_regular"
+                    android:layout_marginBottom="16dp" />
+
+                <TextView
+                    android:id="@+id/savedAccountHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:background="@drawable/bg_card_rounded"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:gravity="center"
+                    android:textSize="13sp"
+                    android:textColor="@color/purple_700"
+                    android:fontFamily="@font/cairo_bold"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGoogleSignIn"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:text="@string/sign_in_google"
+                    android:textSize="16sp"
+                    android:textColor="@color/white"
+                    android:fontFamily="@font/cairo_bold"
+                    app:backgroundTint="@color/purple_700"
+                    app:cornerRadius="16dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGuestSignIn"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/continue_as_guest"
+                    android:textSize="15sp"
+                    android:textColor="@color/purple_700"
+                    android:fontFamily="@font/cairo_bold"
+                    app:strokeColor="@color/purple_700"
+                    app:strokeWidth="1.5dp"
+                    app:cornerRadius="16dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/guest_mode_note"
+                    android:textSize="12sp"
+                    android:textColor="#6B677A"
+                    android:gravity="center"
+                    android:fontFamily="@font/cairo_regular" />
+
+                <ProgressBar
+                    android:id="@+id/authProgressBar"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_marginTop="14dp"
+                    android:indeterminateTint="@color/gold_variant"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/authErrorText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:textColor="#B00020"
+                    android:textSize="13sp"
+                    android:fontFamily="@font/cairo_regular"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

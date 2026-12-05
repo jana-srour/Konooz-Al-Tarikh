@@ -8,167 +8,163 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 import androidx.annotation.Nullable;
 
+import com.novera.konooz_al_islam.model.Chapter;
+import com.novera.konooz_al_islam.model.Story;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Local SQLite offline cache for Cloud Firestore story data.
+ * Serves all reads offline with zero Firestore network requests once synced,
+ * and updates atomically only when cloud metadata detects a change.
+ */
 public class StoryDatabaseHelper extends SQLiteOpenHelper {
 
-    public static final String DB_NAME = "stories.db";
-    public static final int DB_VERSION = 6;
+    public static final String DB_NAME = "stories_cache.db";
+    public static final int DB_VERSION = 3;
 
-    // Tables
-    private static final String TABLE_CATEGORIES = "categories";
-    private static final String TABLE_PERSONS = "persons";
-    private static final String TABLE_CHAPTERS = "chapters";
-
-    // Columns for categories
-    private static final String COL_CAT_ID = "id";
-    private static final String COL_CAT_NAME = "name";
-
-    // Columns for persons
-    private static final String COL_PERSON_ID = "id";
-    private static final String COL_PERSON_NAME = "name";
-    private static final String COL_PERSON_CAT_ID = "category_id";
-
-    // Columns for chapters
-    private static final String COL_CHAPTER_ID = "id";
-    private static final String COL_CHAPTER_TITLE = "title";
-    private static final String COL_CHAPTER_PERSON_ID = "person_id";
-    private static final String COL_CHAPTER_STORY = "story";
-
-    private Context context;  // Keep context for JSON loading
+    private static final String TABLE_PERSONS_CACHE = "persons_cache";
+    private static final String TABLE_CHAPTERS_CACHE = "chapters_cache";
 
     public StoryDatabaseHelper(@Nullable Context context) {
         super(context, DB_NAME, null, DB_VERSION);
-        this.context = context;
     }
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        // Create tables
-        String createCategoriesTable = "CREATE TABLE " + TABLE_CATEGORIES + " (" +
-                COL_CAT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                COL_CAT_NAME + " TEXT UNIQUE NOT NULL)";
+        db.execSQL("CREATE TABLE " + TABLE_PERSONS_CACHE + " (" +
+                "doc_id TEXT NOT NULL, " +
+                "user_id TEXT NOT NULL, " +
+                "category TEXT NOT NULL, " +
+                "name TEXT NOT NULL, " +
+                "subtitle TEXT, " +
+                "image_url TEXT, " +
+                "chapter_count INTEGER DEFAULT 0, " +
+                "updated_at INTEGER DEFAULT 0, " +
+                "PRIMARY KEY (user_id, doc_id))");
 
-        String createPersonsTable = "CREATE TABLE " + TABLE_PERSONS + " (" +
-                COL_PERSON_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                COL_PERSON_NAME + " TEXT NOT NULL, " +
-                COL_PERSON_CAT_ID + " INTEGER, " +
-                "FOREIGN KEY(" + COL_PERSON_CAT_ID + ") REFERENCES " + TABLE_CATEGORIES + "(" + COL_CAT_ID + "))";
+        db.execSQL("CREATE INDEX idx_persons_user_cat ON " + TABLE_PERSONS_CACHE + "(user_id, category)");
 
-        String createChaptersTable = "CREATE TABLE " + TABLE_CHAPTERS + " (" +
-                COL_CHAPTER_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                COL_CHAPTER_TITLE + " TEXT NOT NULL, " +
-                COL_CHAPTER_PERSON_ID + " INTEGER, " +
-                COL_CHAPTER_STORY + " TEXT, " +
-                "FOREIGN KEY(" + COL_CHAPTER_PERSON_ID + ") REFERENCES " + TABLE_PERSONS + "(" + COL_PERSON_ID + "))";
+        db.execSQL("CREATE TABLE " + TABLE_CHAPTERS_CACHE + " (" +
+                "doc_id TEXT NOT NULL, " +
+                "user_id TEXT NOT NULL, " +
+                "person_id TEXT NOT NULL, " +
+                "category TEXT NOT NULL, " +
+                "title TEXT NOT NULL, " +
+                "story TEXT NOT NULL, " +
+                "image_url TEXT, " +
+                "order_index INTEGER DEFAULT 0, " +
+                "updated_at INTEGER DEFAULT 0, " +
+                "PRIMARY KEY (user_id, doc_id))");
 
-        db.execSQL(createCategoriesTable);
-        db.execSQL(createPersonsTable);
-        db.execSQL(createChaptersTable);
-
-        // Insert categories
-        insertCategory(db, "Prophets");
-        insertCategory(db, "Imams");
-        insertCategory(db, "Sahaba");
-        insertCategory(db, "Olama");
-
-        // Insert data from JSON files
-        com.novera.konooz_al_islam.ui.database.data.ProphetsData.insertFromJson(context, db, this);
-        com.novera.konooz_al_islam.ui.database.data.ImamsData.insertFromJson(context, db, this);
-        com.novera.konooz_al_islam.ui.database.data.SahabaData.insertFromJson(context, db, this);
-        com.novera.konooz_al_islam.ui.database.data.OlamaData.insertFromJson(context, db, this);
+        db.execSQL("CREATE INDEX idx_chapters_user_person ON " + TABLE_CHAPTERS_CACHE + "(user_id, person_id)");
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Drop tables and recreate if version changed
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_CHAPTERS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_PERSONS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_CATEGORIES);
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_CHAPTERS_CACHE);
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_PERSONS_CACHE);
         onCreate(db);
     }
 
-    // Insert a category - returns rowId or -1 on failure
-    public long insertCategory(SQLiteDatabase db, String name) {
-        ContentValues values = new ContentValues();
-        values.put(COL_CAT_NAME, name);
-        return db.insertWithOnConflict(TABLE_CATEGORIES, null, values, SQLiteDatabase.CONFLICT_IGNORE);
+    public synchronized boolean hasLocalLibrary(String userId) {
+        SQLiteDatabase db = getReadableDatabase();
+        try (Cursor c = db.rawQuery(
+                "SELECT COUNT(*) FROM " + TABLE_PERSONS_CACHE + " WHERE user_id = ?",
+                new String[]{userId})) {
+            return c.moveToFirst() && c.getInt(0) > 0;
+        }
     }
 
-    // Get category ID by name, or -1 if not found
-    public long getCategoryId(SQLiteDatabase db, String categoryName) {
-        long id = -1;
-        String query = "SELECT " + COL_CAT_ID + " FROM " + TABLE_CATEGORIES + " WHERE " + COL_CAT_NAME + " = ?";
-        Cursor cursor = db.rawQuery(query, new String[]{categoryName});
-        if (cursor != null) {
-            if (cursor.moveToFirst()) {
-                id = cursor.getLong(cursor.getColumnIndexOrThrow(COL_CAT_ID));
+    public synchronized void replaceFullLibraryCache(String userId, List<Story> persons, List<Chapter> chapters) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            db.delete(TABLE_CHAPTERS_CACHE, "user_id = ?", new String[]{userId});
+            db.delete(TABLE_PERSONS_CACHE, "user_id = ?", new String[]{userId});
+            long now = System.currentTimeMillis();
+
+            for (Story s : persons) {
+                ContentValues cv = new ContentValues();
+                cv.put("doc_id", s.getDocId());
+                cv.put("user_id", userId);
+                cv.put("category", s.getCategory());
+                cv.put("name", s.getName());
+                cv.put("subtitle", s.getSubtitle());
+                cv.put("image_url", s.getImageUrl());
+                cv.put("chapter_count", s.getChapterCount());
+                cv.put("updated_at", now);
+                db.insertWithOnConflict(TABLE_PERSONS_CACHE, null, cv, SQLiteDatabase.CONFLICT_REPLACE);
             }
-            cursor.close();
-        }
-        return id;
-    }
 
-    // Insert a person - returns rowId or -1 on failure
-    public long insertPerson(SQLiteDatabase db, String personName, long categoryId) {
-        // Optional: Check if person exists to avoid duplicates
-        long existingId = getPersonId(db, personName, categoryId);
-        if (existingId != -1) {
-            return existingId;
-        }
-
-        ContentValues values = new ContentValues();
-        values.put(COL_PERSON_NAME, personName);
-        values.put(COL_PERSON_CAT_ID, categoryId);
-        return db.insert(TABLE_PERSONS, null, values);
-    }
-
-    // Get person ID by name and category
-    public long getPersonId(SQLiteDatabase db, String personName, long categoryId) {
-        long id = -1;
-        String query = "SELECT " + COL_PERSON_ID + " FROM " + TABLE_PERSONS + " WHERE " + COL_PERSON_NAME + " = ? AND " + COL_PERSON_CAT_ID + " = ?";
-        Cursor cursor = db.rawQuery(query, new String[]{personName, String.valueOf(categoryId)});
-        if (cursor != null) {
-            if (cursor.moveToFirst()) {
-                id = cursor.getLong(cursor.getColumnIndexOrThrow(COL_PERSON_ID));
+            for (Chapter ch : chapters) {
+                ContentValues cv = new ContentValues();
+                cv.put("doc_id", ch.getDocId());
+                cv.put("user_id", userId);
+                cv.put("person_id", ch.getPersonId());
+                cv.put("category", ch.getCategory());
+                cv.put("title", ch.getTitle());
+                cv.put("story", ch.getStory());
+                cv.put("image_url", ch.getImageUrl());
+                cv.put("order_index", ch.getOrderIndex());
+                cv.put("updated_at", now);
+                db.insertWithOnConflict(TABLE_CHAPTERS_CACHE, null, cv, SQLiteDatabase.CONFLICT_REPLACE);
             }
-            cursor.close();
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
         }
-        return id;
     }
 
-    // Insert a chapter - returns rowId or -1 on failure
-    public long insertChapter(SQLiteDatabase db, String chapterTitle, long personId) {
-        // Optional: Check if chapter exists to avoid duplicates
-        long existingId = getChapterId(db, chapterTitle, personId);
-        if (existingId != -1) {
-            return existingId;
-        }
-
-        ContentValues values = new ContentValues();
-        values.put(COL_CHAPTER_TITLE, chapterTitle);
-        values.put(COL_CHAPTER_PERSON_ID, personId);
-        return db.insert(TABLE_CHAPTERS, null, values);
-    }
-
-    // Get chapter ID by title and person id
-    public long getChapterId(SQLiteDatabase db, String chapterTitle, long personId) {
-        long id = -1;
-        String query = "SELECT " + COL_CHAPTER_ID + " FROM " + TABLE_CHAPTERS + " WHERE " + COL_CHAPTER_TITLE + " = ? AND " + COL_CHAPTER_PERSON_ID + " = ?";
-        Cursor cursor = db.rawQuery(query, new String[]{chapterTitle, String.valueOf(personId)});
-        if (cursor != null) {
-            if (cursor.moveToFirst()) {
-                id = cursor.getLong(cursor.getColumnIndexOrThrow(COL_CHAPTER_ID));
+    public synchronized List<Story> getCachedPersons(String userId, String category) {
+        List<Story> result = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        try (Cursor cursor = db.query(
+                TABLE_PERSONS_CACHE,
+                new String[]{"doc_id", "user_id", "category", "name", "subtitle", "image_url", "chapter_count"},
+                "user_id = ? AND category = ?",
+                new String[]{userId, category},
+                null, null, "name COLLATE NOCASE ASC"
+        )) {
+            while (cursor.moveToNext()) {
+                result.add(new Story(
+                        cursor.getString(0),
+                        cursor.getString(1),
+                        cursor.getString(2),
+                        cursor.getString(3),
+                        cursor.getString(4),
+                        cursor.getString(5),
+                        cursor.getLong(6)
+                ));
             }
-            cursor.close();
         }
-        return id;
+        return result;
     }
 
-    // Update the story text of a chapter identified by title and person id - returns number of rows updated
-    public int updateChapterStoryByTitle(SQLiteDatabase db, String chapterTitle, long personId, String storyText) {
-        ContentValues values = new ContentValues();
-        values.put(COL_CHAPTER_STORY, storyText);
-        String whereClause = COL_CHAPTER_TITLE + " = ? AND " + COL_CHAPTER_PERSON_ID + " = ?";
-        String[] whereArgs = {chapterTitle, String.valueOf(personId)};
-        return db.update(TABLE_CHAPTERS, values, whereClause, whereArgs);
+    public synchronized List<Chapter> getCachedChapters(String userId, String personId) {
+        List<Chapter> result = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        try (Cursor cursor = db.query(
+                TABLE_CHAPTERS_CACHE,
+                new String[]{"doc_id", "user_id", "person_id", "category", "title", "story", "image_url", "order_index"},
+                "user_id = ? AND person_id = ?",
+                new String[]{userId, personId},
+                null, null, "order_index ASC, title COLLATE NOCASE ASC"
+        )) {
+            while (cursor.moveToNext()) {
+                result.add(new Chapter(
+                        cursor.getString(0),
+                        cursor.getString(1),
+                        cursor.getString(2),
+                        cursor.getString(3),
+                        cursor.getString(4),
+                        cursor.getString(5),
+                        cursor.getString(6),
+                        cursor.getLong(7)
+                ));
+            }
+        }
+        return result;
     }
 }

@@ -1,9 +1,18 @@
 <resources>
     <string name="app_name">كنوز التاريخ</string>
     <string name="title_home">الصفحة الرئيسية</string>
-    <string name="prophet_stories_label">قصص الأنبياء</string>
-    <string name="imams_stories_label">قصص الأئمة</string>
-    <string name="sahaba_stories_label">قصص الصحابة</string>
-    <string name="olama_stories_label">قصص العلماء</string>
+    <string name="prophet_stories_label">الأنبياء</string>
+    <string name="imams_stories_label">الأئمة</string>
+    <string name="sahaba_stories_label">الصحابة</string>
+    <string name="olama_stories_label">العلماء</string>
     <string name="title_info">عن التطبيق</string>
+    <string name="sign_in_google">تسجيل الدخول بحساب Google</string>
+    <string name="continue_as_guest">الدخول كزائر (بدون حساب)</string>
+    <string name="sign_in_subtitle">سجّل دخولك لمزامنة القصص والمحتوى التاريخي وحفظه للعمل دون إنترنت</string>
+    <string name="guest_mode_note">يمكنك التصفح كزائر فوراً وحفظ القصص محلياً على جهازك</string>
+    <string name="sign_out_label">تسجيل الخروج</string>
+    <string name="sync_data_label">مزامنة البيانات</string>
+    <string name="account_guest_label">الوضع: زائر (بدون حساب)</string>
+    <string name="account_signed_in_format">الحساب: %1$s</string>
+    <string name="saved_account_hint_format">آخر حساب مسجّل: %1$s</string>
 </resources>

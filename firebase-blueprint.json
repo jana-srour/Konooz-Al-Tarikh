@@ -1,0 +1,146 @@
+{
+  "entities": {
+    "Person": {
+      "title": "Person",
+      "description": "A historical figure or topic entry under one of the five story categories",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Prophets", "Imams", "Sahaba", "Olama", "Tarikh"],
+          "description": "Category key for the story division"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display title of the figure or historical topic"
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Optional brief subtitle or historical era"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Optional HTTPS image URL link (never binary image data)"
+        },
+        "chapterCount": {
+          "type": "integer",
+          "description": "Optional cached chapter count"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp submitted via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp submitted via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "category", "name", "createdAt", "updatedAt"]
+    },
+    "Chapter": {
+      "title": "Chapter",
+      "description": "An individual chapter or story belonging to a Person entry",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID"
+        },
+        "personId": {
+          "type": "string",
+          "description": "Parent Person document ID"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Prophets", "Imams", "Sahaba", "Olama", "Tarikh"],
+          "description": "Category key matching parent Person"
+        },
+        "title": {
+          "type": "string",
+          "description": "Chapter title"
+        },
+        "story": {
+          "type": "string",
+          "description": "Story narrative content"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Optional HTTPS image URL link (never binary image data)"
+        },
+        "orderIndex": {
+          "type": "integer",
+          "description": "Optional ordering index for chapters"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp submitted via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp submitted via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "personId", "category", "title", "story", "createdAt", "updatedAt"]
+    },
+    "LibraryMetadata": {
+      "title": "LibraryMetadata",
+      "description": "Tracks user library cloud seed state and revision version for sync-on-change offline caching",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID"
+        },
+        "seeded": {
+          "type": "boolean",
+          "description": "Whether initial starter library has been seeded"
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "description": "Version of starter library schema"
+        },
+        "dataVersion": {
+          "type": "integer",
+          "description": "Monotonic content revision number checked before pulling collections"
+        },
+        "assetsChecksum": {
+          "type": "string",
+          "description": "SHA-256 digest of bundled JSON assets for automatic re-sync when assets change"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp submitted via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp submitted via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "seeded", "schemaVersion", "dataVersion", "assetsChecksum", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/persons/{personId}": {
+      "schema": { "$ref": "#/entities/Person" },
+      "description": "User-scoped story persons and historical topics across all five divisions"
+    },
+    "/users/{userId}/chapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/Chapter" },
+      "description": "User-scoped story chapters linked to a parent personId"
+    },
+    "/users/{userId}/metadata/{metaId}": {
+      "schema": { "$ref": "#/entities/LibraryMetadata" },
+      "description": "User-scoped sync and seed state metadata"
+    }
+  }
+}

@@ -1,22 +1,38 @@
-<com.google.android.material.textfield.TextInputLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.textfield.TextInputLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/searchInputLayout"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:boxBackgroundMode="outline"
+    android:layout_marginStart="12dp"
+    android:layout_marginEnd="12dp"
+    android:layout_marginTop="10dp"
+    android:layout_marginBottom="4dp"
+    app:boxBackgroundMode="filled"
+    app:boxBackgroundColor="#F5FFFDF9"
+    app:boxCornerRadiusTopStart="16dp"
+    app:boxCornerRadiusTopEnd="16dp"
+    app:boxCornerRadiusBottomStart="16dp"
+    app:boxCornerRadiusBottomEnd="16dp"
     app:boxStrokeColor="@color/gold_variant"
-    app:boxStrokeWidth="2dp"
-    android:hint="ابحث هنا">
+    app:boxStrokeWidth="0dp"
+    app:boxStrokeWidthFocused="2dp"
+    app:hintTextColor="@color/purple_700"
+    app:startIconDrawable="@drawable/ic_search_24"
+    app:startIconTint="@color/purple_700"
+    app:endIconMode="clear_text"
+    app:endIconTint="@color/purple_700"
+    android:hint="ابحث في القصص...">
 
     <com.google.android.material.textfield.TextInputEditText
         android:id="@+id/searchEditText"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:drawableStart="@drawable/ic_search_24"
-        android:drawablePadding="8dp"
-        android:textColor="#FFF8E7"
-        android:textColorHint="#FFDF80"
-        android:padding="12dp"
-        android:fontFamily="sans-serif-medium" />
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:textColor="#1A1625"
+        android:textColorHint="#6E6A7C"
+        android:textSize="15sp"
+        android:fontFamily="@font/cairo_regular"
+        android:singleLine="true"
+        android:imeOptions="actionSearch" />
 </com.google.android.material.textfield.TextInputLayout>

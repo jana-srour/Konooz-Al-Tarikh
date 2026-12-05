@@ -1,0 +1,147 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all access unless explicitly matched below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidCategory(category) {
+      return category is string && category in ['Prophets', 'Imams', 'Sahaba', 'Olama', 'Tarikh'];
+    }
+
+    function isValidImageUrl(data) {
+      return !('imageUrl' in data) ||
+             (data.imageUrl is string &&
+              data.imageUrl.size() <= 1000 &&
+              (data.imageUrl.size() == 0 || data.imageUrl.matches('^https?://.*')));
+    }
+
+    function isValidPerson(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             isValidCategory(data.category) &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 150 &&
+             (!('subtitle' in data) || (data.subtitle is string && data.subtitle.size() <= 300)) &&
+             isValidImageUrl(data) &&
+             (!('chapterCount' in data) || (data.chapterCount is int && data.chapterCount >= 0 && data.chapterCount <= 5000)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidChapter(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             isValidId(data.personId) &&
+             isValidCategory(data.category) &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 200 &&
+             data.story is string &&
+             data.story.size() >= 1 &&
+             data.story.size() <= 100000 &&
+             isValidImageUrl(data) &&
+             (!('orderIndex' in data) || (data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 5000)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidMetadata(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.seeded is bool &&
+             data.schemaVersion is int &&
+             data.schemaVersion >= 1 &&
+             data.schemaVersion <= 100 &&
+             data.dataVersion is int &&
+             data.dataVersion >= 1 &&
+             data.dataVersion <= 1000000 &&
+             data.assetsChecksum is string &&
+             data.assetsChecksum.size() >= 1 &&
+             data.assetsChecksum.size() <= 128 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/persons/{personId} {
+      allow get: if isOwner(userId) && isValidId(personId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(personId) &&
+                       isValidPerson(incoming(), userId) &&
+                       incoming().keys().hasAll(['userId', 'category', 'name', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'category', 'name', 'subtitle', 'imageUrl', 'chapterCount', 'createdAt', 'updatedAt']);
+      allow update: if isOwner(userId) &&
+                       isValidId(personId) &&
+                       isValidPerson(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['category', 'name', 'subtitle', 'imageUrl', 'chapterCount', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(personId);
+    }
+
+    match /users/{userId}/chapters/{chapterId} {
+      allow get: if isOwner(userId) && isValidId(chapterId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(chapterId) &&
+                       isValidChapter(incoming(), userId) &&
+                       incoming().keys().hasAll(['userId', 'personId', 'category', 'title', 'story', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'personId', 'category', 'title', 'story', 'imageUrl', 'orderIndex', 'createdAt', 'updatedAt']);
+      allow update: if isOwner(userId) &&
+                       isValidId(chapterId) &&
+                       isValidChapter(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().personId == existing().personId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['category', 'title', 'story', 'imageUrl', 'orderIndex', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(chapterId);
+    }
+
+    match /users/{userId}/metadata/{metaId} {
+      allow get: if isOwner(userId) && isValidId(metaId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(metaId) &&
+                       isValidMetadata(incoming(), userId) &&
+                       incoming().keys().hasAll(['userId', 'seeded', 'schemaVersion', 'dataVersion', 'assetsChecksum', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'seeded', 'schemaVersion', 'dataVersion', 'assetsChecksum', 'createdAt', 'updatedAt']);
+      allow update: if isOwner(userId) &&
+                       isValidId(metaId) &&
+                       isValidMetadata(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['seeded', 'schemaVersion', 'dataVersion', 'assetsChecksum', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(metaId);
+    }
+  }
+}
